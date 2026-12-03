@@ -49,7 +49,7 @@ func Uninstall(v *vault.Vault, agents []config.Agent, skills []string, opts Opti
 			continue
 		case r.Status == Modified && !opts.Force:
 			modified = append(modified, fmt.Sprintf("%s in %s: modified", r.Skill, r.Agent))
-			reasons = addReason(reasons, r.Agent+" has local edits (modified)")
+			reasons = addReason(reasons, r.Agent+" "+LocalEdits+" (modified)")
 			continue
 		}
 		// Lock keys come from disk, so check them before anything is removed.

@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/charmbracelet/lipgloss"
+	"github.com/charmbracelet/x/ansi"
 	"github.com/muesli/termenv"
 
 	"github.com/lthiagol/sapato/internal/config"
@@ -196,6 +197,39 @@ func TestGridFitsNarrowTerminal(t *testing.T) {
 				if lipgloss.Width(line) > w {
 					t.Errorf("line is %d columns, terminal is %d: %q", lipgloss.Width(line), w, line)
 				}
+			}
+		})
+	}
+}
+
+// TestEmptyVaultMessageFitsTheWidth checks that the empty-vault message fits the
+// terminal, ending in an ellipsis when it has to be cut, and is whole when it fits.
+func TestEmptyVaultMessageFitsTheWidth(t *testing.T) {
+	const msg = "No skills in the vault or the agent folders."
+	tests := []struct {
+		width   int
+		clipped bool
+	}{
+		{width: 30, clipped: true},
+		{width: 80},
+	}
+	for _, tt := range tests {
+		t.Run(fmt.Sprintf("%d columns", tt.width), func(t *testing.T) {
+			m := sized(t, loaded(t, &fakeBackend{}, []config.Agent{claude}), tt.width, 20)
+			var row string
+			for _, line := range strings.Split(m.View(), "\n") {
+				if lipgloss.Width(line) > tt.width {
+					t.Errorf("line is %d columns, terminal is %d: %q", lipgloss.Width(line), tt.width, line)
+				}
+				if strings.Contains(ansi.Strip(line), "No skills") {
+					row = strings.TrimSpace(ansi.Strip(line))
+				}
+			}
+			switch {
+			case tt.clipped && !strings.HasSuffix(row, "…"):
+				t.Errorf("message row = %q, want it cut with an ellipsis", row)
+			case !tt.clipped && row != msg:
+				t.Errorf("message row = %q, want the whole message", row)
 			}
 		})
 	}

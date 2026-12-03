@@ -207,7 +207,7 @@ func agentAtDir(agents []config.Agent, dir string) (config.Agent, bool) {
 func entryFinding(r Row) (FindingKind, string) {
 	switch r.Status {
 	case Modified:
-		return FindingModified, "installed copy has local edits"
+		return FindingModified, "installed copy " + LocalEdits
 	case Missing:
 		return FindingMissing, "in the lock but its folder is gone"
 	case Orphaned:

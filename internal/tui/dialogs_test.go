@@ -1041,6 +1041,76 @@ func TestConfirmBoxIsCentered(t *testing.T) {
 	}
 }
 
+// TestWrapBox checks that a confirm line wraps at word boundaries to at most two lines,
+// and that a second line still cut ends in an ellipsis.
+func TestWrapBox(t *testing.T) {
+	tests := []struct {
+		name string
+		s    string
+		w    int
+		want []string
+	}{
+		{name: "short line is unchanged", s: "Uninstall alpha in claude?", w: 40, want: []string{"Uninstall alpha in claude?"}},
+		{name: "two lines", s: "one two three four", w: 10, want: []string{"one two", "three four"}},
+		{name: "third line ends the second in an ellipsis", s: "one two three four five six", w: 10, want: []string{"one two", "three fou…"}},
+		{name: "long word breaks", s: "abcdefghijklmnopqrstuvwxyz", w: 10, want: []string{"abcdefghij", "klmnopqrs…"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := wrapBox(tt.s, tt.w)
+			if !slices.Equal(got, tt.want) {
+				t.Errorf("wrapBox(%q, %d) = %q, want %q", tt.s, tt.w, got, tt.want)
+			}
+			for _, l := range got {
+				if lipgloss.Width(l) > tt.w {
+					t.Errorf("line %q is %d columns, want at most %d", l, lipgloss.Width(l), tt.w)
+				}
+			}
+		})
+	}
+}
+
+// TestConfirmQuestionWrapsInTheBox checks that a question longer than the box at 60
+// columns wraps to two lines in the box, the second ending in an ellipsis, and that
+// every row of the box is as wide as the box.
+func TestConfirmQuestionWrapsInTheBox(t *testing.T) {
+	longSkill := strings.Repeat("a-long-skill-name-", 6)
+	b := &fakeBackend{rows: []ops.Row{row(longSkill, "claude", ops.Synced)}}
+	m := press(t, sized(t, loaded(t, b, []config.Agent{claude}), 60, 20), "enter", "u")
+	box, boxW := m.confirmBox()
+	for _, l := range box {
+		if w := lipgloss.Width(l); w != boxW {
+			t.Errorf("box row %q is %d columns, want %d", ansi.Strip(l), w, boxW)
+		}
+	}
+	lines := m.confirmBody(boxW - 4)
+	if len(lines) < 3 {
+		t.Fatalf("confirm body has %d lines, want the question on two and a blank line", len(lines))
+	}
+	question := []string{ansi.Strip(lines[0]), ansi.Strip(lines[1])}
+	if !strings.HasPrefix(question[0], "Uninstall a-long-skill-name-") || !strings.HasSuffix(question[1], "…") {
+		t.Errorf("question lines = %q, want the start on line 1 and an ellipsis on line 2", question)
+	}
+	rows := strings.Join(boxRows(box), "\n")
+	for i, q := range question {
+		if lipgloss.Width(q) > boxW-4 {
+			t.Errorf("question line %d is %d columns, want at most %d", i+1, lipgloss.Width(q), boxW-4)
+		}
+		if !strings.Contains(rows, q) {
+			t.Errorf("box does not show question line %q", q)
+		}
+	}
+}
+
+// boxRows are the plain rows of a confirm box.
+func boxRows(box []string) []string {
+	rows := make([]string, len(box))
+	for i, l := range box {
+		rows[i] = ansi.Strip(l)
+	}
+	return rows
+}
+
 // firstRun returns the first-launch prompt for a missing config or vault, drawn at
 // w by h over the main screen.
 func firstRun(fileExists, vaultExists bool) func(t *testing.T, w, h int) Model {

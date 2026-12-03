@@ -677,7 +677,7 @@ func forceReasons(plan []ops.Action, err error) ([]string, bool) {
 	var reasons []string
 	for _, a := range plan {
 		if a.Op == ops.OpSkip && a.Reason == ops.ReasonModified {
-			reasons = append(reasons, a.Agent+" has local edits (modified)")
+			reasons = append(reasons, a.Agent+" "+ops.LocalEdits+" (modified)")
 		}
 	}
 	return reasons, len(reasons) > 0

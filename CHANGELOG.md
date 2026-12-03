@@ -2,6 +2,12 @@
 
 What shipped, newest first. One entry per task. When an item ships, remove it from `TODO.md` in the same commit.
 
+## 33 — Open nits
+
+- Confirm boxes wrap a long question or detail line to two lines, the second ending in `…` when it is still cut.
+- The "has local edits" phrase is one constant, `ops.LocalEdits`.
+- The empty-vault message ends in `…` when the terminal is too narrow for it.
+
 ## 32 — Module path, version, CI
 
 - Module is `github.com/lthiagol/sapato`, so `go install github.com/lthiagol/sapato/cmd/sapato@latest` works.

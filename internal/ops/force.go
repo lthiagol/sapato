@@ -27,6 +27,10 @@ func forceRefusal(msg string, reasons ...string) error {
 	return &ForceRefusal{Msg: msg, Reasons: reasons}
 }
 
+// LocalEdits is the reason text for a copy changed since it was installed. A refusal
+// puts the agent's ID before it.
+const LocalEdits = "has local edits"
+
 // addReason appends reason to reasons unless it is there already, so an agent
 // whose several copies are refused is named once.
 func addReason(reasons []string, reason string) []string {

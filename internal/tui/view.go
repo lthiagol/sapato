@@ -126,7 +126,8 @@ func (m Model) mainBody() []string {
 	case len(m.agents) == 0:
 		lines = append(lines, pad+m.styles.dim.Render("No agents configured. Add one under [agents] in the config."))
 	case len(m.skills) == 0:
-		lines = append(lines, pad+m.styles.dim.Render("No skills in the vault or the agent folders."))
+		msg := "No skills in the vault or the agent folders."
+		lines = append(lines, pad+m.styles.dim.Render(truncate(msg, m.layoutWidth()-lipgloss.Width(pad))))
 	}
 	end := min(len(m.skills), m.top+m.visibleRows())
 	for i := m.top; i < end; i++ {
@@ -249,39 +250,53 @@ func (m Model) spaces(n int, selected bool) string {
 func (m Model) confirmBody(w int) []string {
 	p := m.pending
 	if p.act.op == opDiscard {
-		return append([]string{m.styles.bold.Render(truncate("Discard the new skill?", w)), ""}, m.effectLines(p.act, w)...)
+		return append(m.questionLines("Discard the new skill?", w), m.effectLines(p.act, w)...)
 	}
 	if p.act.op == opConfigInit {
-		return append([]string{m.styles.bold.Render(truncate("No config found. Create "+p.act.path+"?", w)), ""}, m.effectLines(p.act, w)...)
+		return append(m.questionLines("No config found. Create "+p.act.path+"?", w), m.effectLines(p.act, w)...)
 	}
 	if p.act.op == opVaultInit {
-		return append([]string{m.styles.bold.Render(truncate("No vault at "+p.act.path+". Create it?", w)), ""}, m.effectLines(p.act, w)...)
+		return append(m.questionLines("No vault at "+p.act.path+". Create it?", w), m.effectLines(p.act, w)...)
 	}
 	if p.act.op == opEdit {
-		return append([]string{m.styles.bold.Render(truncate("Open "+p.act.path+" in "+m.editorName(p.act.path)+"?", w)), ""}, m.effectLines(p.act, w)...)
+		return append(m.questionLines("Open "+p.act.path+" in "+m.editorName(p.act.path)+"?", w), m.effectLines(p.act, w)...)
 	}
-	lines := []string{m.styles.bold.Render(truncate(capitalize(subject(p.act))+"?", w)), ""}
+	lines := m.questionLines(capitalize(subject(p.act))+"?", w)
 	if p.act.force {
-		for _, l := range wrapText(strings.Join(p.reasons, "\n"), w-2) {
-			lines = append(lines, "  "+l)
+		for _, r := range p.reasons {
+			for _, l := range wrapBox(r, w-2) {
+				lines = append(lines, "  "+l)
+			}
 		}
 	} else {
 		for _, a := range p.plan {
-			lines = append(lines, "  "+truncate(describe(a), w-2))
+			for _, l := range wrapBox(describe(a), w-2) {
+				lines = append(lines, "  "+l)
+			}
 		}
 	}
 	return append(append(lines, ""), m.effectLines(p.act, w)...)
 }
 
+// questionLines is a confirm's question in bold, wrapped to w columns in at most two
+// lines, then a blank line.
+func (m Model) questionLines(q string, w int) []string {
+	var lines []string
+	for _, l := range wrapBox(q, w) {
+		lines = append(lines, m.styles.bold.Render(l))
+	}
+	return append(lines, "")
+}
+
 // effectLines is what a confirm says it loses or changes, wrapped to w columns and
-// at most three lines. A force prompt states it in Red, the others in Overlay.
+// at most two lines. A force prompt states it in Red, the others in Overlay.
 func (m Model) effectLines(a action, w int) []string {
 	style := m.styles.dim
 	if a.force {
 		style = m.styles.fail
 	}
 	var lines []string
-	for _, l := range wrapText(effect(a), w) {
+	for _, l := range wrapBox(effect(a), w) {
 		lines = append(lines, style.Render(l))
 	}
 	return lines

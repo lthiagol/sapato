@@ -118,7 +118,7 @@ func Install(v *vault.Vault, agents []config.Agent, skills []string, opts Option
 		if (r.Status == Unmanaged || r.Status == Modified) && !opts.Force {
 			refused = append(refused, fmt.Sprintf("%s in %s: %s", r.Skill, r.Agent, r.Status))
 			if r.Status == Modified {
-				reasons = addReason(reasons, r.Agent+" has local edits (modified)")
+				reasons = addReason(reasons, r.Agent+" "+LocalEdits+" (modified)")
 			} else {
 				reasons = addReason(reasons, r.Agent+" has an unmanaged copy")
 			}

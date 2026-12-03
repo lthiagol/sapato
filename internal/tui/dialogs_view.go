@@ -115,6 +115,19 @@ func (m Model) confirmBorder() lipgloss.Style {
 	return m.styles.focus
 }
 
+// wrapBox wraps s to w columns at word boundaries, in at most two lines. The second
+// line ends with an ellipsis when the text runs past it.
+func wrapBox(s string, w int) []string {
+	lines := strings.Split(lipgloss.NewStyle().Width(max(1, w)).Render(s), "\n")
+	for i := range lines {
+		lines[i] = strings.TrimRight(lines[i], " ")
+	}
+	if len(lines) > 2 {
+		lines = []string{lines[0], ellipsis(strings.Join(lines[1:], " "), w)}
+	}
+	return lines
+}
+
 // confirmLines are the rows inside the confirm box at w columns: the confirm's body,
 // then the answer hints.
 func (m Model) confirmLines(w int) []string {
