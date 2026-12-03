@@ -1,6 +1,6 @@
 # Project status
 
-Start here when resuming. Spec: `docs/spec.md`. Palettes: `docs/themes.md`. Task specs: `docs/tasks/`.
+Start here when resuming. Spec: `docs/spec.md`. Palettes: `docs/themes.md`. Task specs: `docs/tasks/`. What is left: `TODO.md`. What shipped: `CHANGELOG.md`.
 
 ## Done
 
@@ -38,10 +38,6 @@ All tasks 01–15 are approved and committed (one commit per task). The CLI (§7
 - The phrase "has local edits" is written in both `internal/ops` (`install.go`, `uninstall.go`, `doctor.go`) and `internal/tui/model.go`.
 - The empty-vault message on the main screen is hard-clipped at 60 columns, with no `…`.
 
-## Not started
-
-- Symlink install mode. Installs are copies for now; the user wants symlinks later.
-
 ## Behaviour notes
 
 - `D` removes a skill from the vault only. Its installed copies become `orphaned`.
@@ -59,4 +55,5 @@ The orchestrator (the main Claude session) designs the work, writes `docs/tasks/
 - **Before committing:**
   - The orchestrator smoke-tests the real TUI in a split pane, using `make run`.
   - It then commits once per approved task and closes the builder and reviewer tabs.
+  - Each task commit removes its item from `TODO.md` and adds an entry to `CHANGELOG.md`.
 - **Never touch the real agent dirs or `~/.config/sapato`.** The user has neither a sapato config nor a vault yet.
