@@ -12,12 +12,12 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 
-	"sapato/internal/config"
-	"sapato/internal/ops"
-	"sapato/internal/target"
-	"sapato/internal/tui/icons"
-	"sapato/internal/tui/theme"
-	"sapato/internal/vault"
+	"github.com/lthiagol/sapato/internal/config"
+	"github.com/lthiagol/sapato/internal/ops"
+	"github.com/lthiagol/sapato/internal/target"
+	"github.com/lthiagol/sapato/internal/tui/icons"
+	"github.com/lthiagol/sapato/internal/tui/theme"
+	"github.com/lthiagol/sapato/internal/vault"
 )
 
 // fakeBackend answers the ops calls from canned data and records each call.

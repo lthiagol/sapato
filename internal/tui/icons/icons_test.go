@@ -5,8 +5,8 @@ import (
 	"slices"
 	"testing"
 
-	"sapato/internal/config"
-	"sapato/internal/ops"
+	"github.com/lthiagol/sapato/internal/config"
+	"github.com/lthiagol/sapato/internal/ops"
 )
 
 // TestSetsMatchSpec pins every glyph of spec §9.5 and checks that each set

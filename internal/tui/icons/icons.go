@@ -2,7 +2,7 @@
 // fields of Set only.
 package icons
 
-import "sapato/internal/ops"
+import "github.com/lthiagol/sapato/internal/ops"
 
 // namedSet pairs a glyph set with its name.
 type namedSet struct {

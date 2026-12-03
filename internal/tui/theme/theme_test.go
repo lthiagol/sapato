@@ -8,8 +8,8 @@ import (
 
 	"github.com/charmbracelet/lipgloss"
 
-	"sapato/internal/config"
-	"sapato/internal/ops"
+	"github.com/lthiagol/sapato/internal/config"
+	"github.com/lthiagol/sapato/internal/ops"
 )
 
 var hexColor = regexp.MustCompile(`^#[0-9a-f]{6}$`)

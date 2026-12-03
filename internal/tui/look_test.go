@@ -7,10 +7,10 @@ import (
 
 	"github.com/charmbracelet/lipgloss"
 
-	"sapato/internal/config"
-	"sapato/internal/ops"
-	"sapato/internal/tui/icons"
-	"sapato/internal/tui/theme"
+	"github.com/lthiagol/sapato/internal/config"
+	"github.com/lthiagol/sapato/internal/ops"
+	"github.com/lthiagol/sapato/internal/tui/icons"
+	"github.com/lthiagol/sapato/internal/tui/theme"
 )
 
 // testLook returns the theme and glyph set the tests draw with. The expectations

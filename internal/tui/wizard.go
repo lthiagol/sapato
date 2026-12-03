@@ -11,8 +11,8 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 
-	"sapato/internal/ops"
-	"sapato/internal/vault"
+	"github.com/lthiagol/sapato/internal/ops"
+	"github.com/lthiagol/sapato/internal/vault"
 )
 
 // The NEW wizard asks for a name, a description and the agents the skill works with

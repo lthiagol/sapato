@@ -7,9 +7,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"sapato/internal/config"
-	"sapato/internal/ops"
-	"sapato/internal/vault"
+	"github.com/lthiagol/sapato/internal/config"
+	"github.com/lthiagol/sapato/internal/ops"
+	"github.com/lthiagol/sapato/internal/vault"
 )
 
 // agentFlags holds the -a/--agent and --all flags of the mutating commands.

@@ -13,8 +13,8 @@ import (
 	"slices"
 	"strings"
 
-	"sapato/internal/hashdir"
-	"sapato/internal/vault"
+	"github.com/lthiagol/sapato/internal/hashdir"
+	"github.com/lthiagol/sapato/internal/vault"
 )
 
 // Tarball limits and format (spec §11).

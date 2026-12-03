@@ -2,6 +2,13 @@
 
 What shipped, newest first. One entry per task. When an item ships, remove it from `TODO.md` in the same commit.
 
+## 32 — Module path, version, CI
+
+- Module is `github.com/lthiagol/sapato`, so `go install github.com/lthiagol/sapato/cmd/sapato@latest` works.
+- `sapato --version` prints `sapato <version>`: the `make build` ldflags value (from `git describe`), else the module version, else `dev`.
+- GitHub Actions CI on push and pull request to `main`: gofmt, `go vet` and `go test`. No build or release jobs.
+- README has an Install section.
+
 ## 31 — umask-proof tests
 
 - `TestCopyTree` compares copied modes with the fixture's own, and `TestAdoptLockFailureKeepsLocks` no longer depends on the checkout umask, so `go test` passes under umask 002 and 022.

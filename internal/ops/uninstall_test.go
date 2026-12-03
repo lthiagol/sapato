@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"sapato/internal/config"
-	"sapato/internal/target"
+	"github.com/lthiagol/sapato/internal/config"
+	"github.com/lthiagol/sapato/internal/target"
 )
 
 func TestUninstall(t *testing.T) {

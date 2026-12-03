@@ -6,8 +6,8 @@ import (
 	"slices"
 	"strings"
 
-	"sapato/internal/config"
-	"sapato/internal/vault"
+	"github.com/lthiagol/sapato/internal/config"
+	"github.com/lthiagol/sapato/internal/vault"
 )
 
 // Remove deletes the vault skill called skill and its compatible table (spec §7). A

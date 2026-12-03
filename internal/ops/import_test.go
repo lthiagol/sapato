@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"sapato/internal/hashdir"
-	"sapato/internal/testfixtures"
+	"github.com/lthiagol/sapato/internal/hashdir"
+	"github.com/lthiagol/sapato/internal/testfixtures"
 )
 
 // writeSkillDir writes a small valid skill called name into dir.

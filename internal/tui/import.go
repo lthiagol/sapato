@@ -11,8 +11,8 @@ import (
 	"github.com/charmbracelet/bubbles/textinput"
 	tea "github.com/charmbracelet/bubbletea"
 
-	"sapato/internal/ops"
-	"sapato/internal/vault"
+	"github.com/lthiagol/sapato/internal/ops"
+	"github.com/lthiagol/sapato/internal/vault"
 )
 
 // The IMPORT flow reads its source first. Several skills open the list, and a skill

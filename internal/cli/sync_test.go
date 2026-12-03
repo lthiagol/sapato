@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"sapato/internal/vault"
+	"github.com/lthiagol/sapato/internal/vault"
 )
 
 // syncSetup makes a vault in a temp dir with the given assignments and valid

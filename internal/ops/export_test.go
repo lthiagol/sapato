@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"sapato/internal/hashdir"
-	"sapato/internal/vault"
+	"github.com/lthiagol/sapato/internal/hashdir"
+	"github.com/lthiagol/sapato/internal/vault"
 )
 
 // fixtureNames are the valid skills of the shared vault fixture.

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"sapato/internal/testfixtures"
+	"github.com/lthiagol/sapato/internal/testfixtures"
 )
 
 func TestSkillDBFixture(t *testing.T) {

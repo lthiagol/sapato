@@ -9,7 +9,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"sapato/internal/vault"
+	"github.com/lthiagol/sapato/internal/vault"
 )
 
 // Create adds content, a complete SKILL.md, to the vault as a new skill (spec §7).

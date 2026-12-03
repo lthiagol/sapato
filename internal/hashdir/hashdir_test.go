@@ -9,7 +9,7 @@ import (
 	"regexp"
 	"testing"
 
-	"sapato/internal/testfixtures"
+	"github.com/lthiagol/sapato/internal/testfixtures"
 )
 
 func writeFiles(t *testing.T, dir string, files map[string]string) {

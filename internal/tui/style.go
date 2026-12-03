@@ -3,8 +3,8 @@ package tui
 import (
 	"github.com/charmbracelet/lipgloss"
 
-	"sapato/internal/ops"
-	"sapato/internal/tui/theme"
+	"github.com/lthiagol/sapato/internal/ops"
+	"github.com/lthiagol/sapato/internal/tui/theme"
 )
 
 // stateInfo describes one status in the grid and the help legend.

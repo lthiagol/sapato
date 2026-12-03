@@ -5,8 +5,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"sapato/internal/ops"
-	"sapato/internal/vault"
+	"github.com/lthiagol/sapato/internal/ops"
+	"github.com/lthiagol/sapato/internal/vault"
 )
 
 func newAdoptCmd(opts *globalOpts) *cobra.Command {

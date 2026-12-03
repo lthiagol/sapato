@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"sapato/internal/config"
-	"sapato/internal/vault"
+	"github.com/lthiagol/sapato/internal/config"
+	"github.com/lthiagol/sapato/internal/vault"
 )
 
 // syncVault makes a vault in a temp dir whose manifest holds assignments. It

@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"sapato/internal/config"
-	"sapato/internal/testfixtures"
-	"sapato/internal/vault"
+	"github.com/lthiagol/sapato/internal/config"
+	"github.com/lthiagol/sapato/internal/testfixtures"
+	"github.com/lthiagol/sapato/internal/vault"
 )
 
 func TestClassify(t *testing.T) {

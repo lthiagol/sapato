@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"testing"
 
-	"sapato/internal/testfixtures"
+	"github.com/lthiagol/sapato/internal/testfixtures"
 )
 
 func TestScan(t *testing.T) {

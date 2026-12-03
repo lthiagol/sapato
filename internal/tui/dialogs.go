@@ -12,10 +12,10 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 
-	"sapato/internal/config"
-	"sapato/internal/ops"
-	"sapato/internal/tui/theme"
-	"sapato/internal/vault"
+	"github.com/lthiagol/sapato/internal/config"
+	"github.com/lthiagol/sapato/internal/ops"
+	"github.com/lthiagol/sapato/internal/tui/theme"
+	"github.com/lthiagol/sapato/internal/vault"
 )
 
 // The dialogs are the overlay modes that take input: ADOPT, NEW, IMPORT, EXPORT

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"slices"
 
-	"sapato/internal/vault"
+	"github.com/lthiagol/sapato/internal/vault"
 )
 
 // Compat returns the agents the vault skill skill is compatible with, or nil when

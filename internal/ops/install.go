@@ -12,10 +12,10 @@ import (
 	"strings"
 	"time"
 
-	"sapato/internal/config"
-	"sapato/internal/hashdir"
-	"sapato/internal/target"
-	"sapato/internal/vault"
+	"github.com/lthiagol/sapato/internal/config"
+	"github.com/lthiagol/sapato/internal/hashdir"
+	"github.com/lthiagol/sapato/internal/target"
+	"github.com/lthiagol/sapato/internal/vault"
 )
 
 // Operation names, as recorded in Action.Op.

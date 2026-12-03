@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"sapato/internal/vault"
+	"github.com/lthiagol/sapato/internal/vault"
 )
 
 const newSkillMD = "---\nname: new-skill\ndescription: A new skill.\n---\n\n# New\n"

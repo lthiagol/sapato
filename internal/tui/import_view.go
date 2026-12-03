@@ -5,7 +5,7 @@ import (
 
 	"github.com/charmbracelet/lipgloss"
 
-	"sapato/internal/ops"
+	"github.com/lthiagol/sapato/internal/ops"
 )
 
 // importListBody is the IMPORT list of several skills: one row per candidate, with

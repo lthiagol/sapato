@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"sapato/internal/hashdir"
-	"sapato/internal/vault"
+	"github.com/lthiagol/sapato/internal/hashdir"
+	"github.com/lthiagol/sapato/internal/vault"
 )
 
 // archiveTime is the mtime of every archive entry, so an export is byte-identical

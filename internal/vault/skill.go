@@ -12,7 +12,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"sapato/internal/hashdir"
+	"github.com/lthiagol/sapato/internal/hashdir"
 )
 
 const (

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"sapato/internal/config"
+	"github.com/lthiagol/sapato/internal/config"
 )
 
 // seqText returns the numbers from to to, one per line.

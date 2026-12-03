@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"sapato/internal/testfixtures"
+	"github.com/lthiagol/sapato/internal/testfixtures"
 )
 
 // manageSetup points the vault and the claude target at copies of the fixtures

@@ -7,11 +7,11 @@ import (
 	"strings"
 	"testing"
 
-	"sapato/internal/config"
-	"sapato/internal/ops"
-	"sapato/internal/target"
-	"sapato/internal/testfixtures"
-	"sapato/internal/vault"
+	"github.com/lthiagol/sapato/internal/config"
+	"github.com/lthiagol/sapato/internal/ops"
+	"github.com/lthiagol/sapato/internal/target"
+	"github.com/lthiagol/sapato/internal/testfixtures"
+	"github.com/lthiagol/sapato/internal/vault"
 )
 
 // fixtureModel loads the UI over fresh copies of the shared fixtures. It

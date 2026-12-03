@@ -11,10 +11,10 @@ import (
 	"testing"
 	"time"
 
-	"sapato/internal/config"
-	"sapato/internal/hashdir"
-	"sapato/internal/target"
-	"sapato/internal/vault"
+	"github.com/lthiagol/sapato/internal/config"
+	"github.com/lthiagol/sapato/internal/hashdir"
+	"github.com/lthiagol/sapato/internal/target"
+	"github.com/lthiagol/sapato/internal/vault"
 )
 
 // snapshot records every entry under dir with its mode and content, so a test

@@ -7,8 +7,8 @@ import (
 	"slices"
 	"strings"
 
-	"sapato/internal/config"
-	"sapato/internal/vault"
+	"github.com/lthiagol/sapato/internal/config"
+	"github.com/lthiagol/sapato/internal/vault"
 )
 
 // SyncOptions are the flags of Sync.

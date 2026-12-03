@@ -9,7 +9,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"sapato/internal/vault"
+	"github.com/lthiagol/sapato/internal/vault"
 )
 
 func TestVaultPromptOnlyWhenVaultMissing(t *testing.T) {

@@ -11,10 +11,10 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 
-	"sapato/internal/config"
-	"sapato/internal/ops"
-	"sapato/internal/target"
-	"sapato/internal/tui/icons"
+	"github.com/lthiagol/sapato/internal/config"
+	"github.com/lthiagol/sapato/internal/ops"
+	"github.com/lthiagol/sapato/internal/target"
+	"github.com/lthiagol/sapato/internal/tui/icons"
 )
 
 // treeChars are the glyphs a tree line starts with: the connectors of both icon sets

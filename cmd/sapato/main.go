@@ -3,7 +3,7 @@ package main
 import (
 	"os"
 
-	"sapato/internal/cli"
+	"github.com/lthiagol/sapato/internal/cli"
 )
 
 func main() {

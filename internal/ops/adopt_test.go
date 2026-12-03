@@ -10,11 +10,11 @@ import (
 	"strings"
 	"testing"
 
-	"sapato/internal/config"
-	"sapato/internal/hashdir"
-	"sapato/internal/target"
-	"sapato/internal/testfixtures"
-	"sapato/internal/vault"
+	"github.com/lthiagol/sapato/internal/config"
+	"github.com/lthiagol/sapato/internal/hashdir"
+	"github.com/lthiagol/sapato/internal/target"
+	"github.com/lthiagol/sapato/internal/testfixtures"
+	"github.com/lthiagol/sapato/internal/vault"
 )
 
 // adoptNames are the skills of the adopt actions in acts, in order.

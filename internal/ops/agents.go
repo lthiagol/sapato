@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"slices"
 
-	"sapato/internal/config"
+	"github.com/lthiagol/sapato/internal/config"
 )
 
 // SelectAgents returns the agents named by ids, in config order. With no ids it

@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"sapato/internal/target"
-	"sapato/internal/testfixtures"
+	"github.com/lthiagol/sapato/internal/target"
+	"github.com/lthiagol/sapato/internal/testfixtures"
 )
 
 func TestSkillFiles(t *testing.T) {

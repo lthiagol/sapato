@@ -1,4 +1,4 @@
-module sapato
+module github.com/lthiagol/sapato
 
 go 1.27
 

@@ -11,7 +11,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"sapato/internal/config"
+	"github.com/lthiagol/sapato/internal/config"
 )
 
 // usageError marks a command-line usage mistake, which exits with code 2.
@@ -55,9 +55,11 @@ func newRootCmd(stdout, stderr io.Writer) *cobra.Command {
 		Long:          "Run with no subcommand to open the interactive UI. The global --dry-run flag has no effect there.",
 		SilenceUsage:  true,
 		SilenceErrors: true,
+		Version:       resolveVersion(version, buildVersion()),
 		Args:          usageArgs(cobra.NoArgs),
 		RunE:          func(cmd *cobra.Command, _ []string) error { return runTUI(cmd, &opts) },
 	}
+	root.SetVersionTemplate("sapato {{.Version}}\n")
 	root.SetOut(stdout)
 	root.SetErr(stderr)
 	root.SetFlagErrorFunc(func(_ *cobra.Command, err error) error { return usageError{err} })

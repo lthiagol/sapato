@@ -7,7 +7,7 @@ import (
 
 	"github.com/charmbracelet/lipgloss"
 
-	"sapato/internal/ops"
+	"github.com/lthiagol/sapato/internal/ops"
 )
 
 // Theme is one palette. Every role is set; docs/themes.md says what each one paints.

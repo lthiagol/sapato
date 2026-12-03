@@ -3,7 +3,7 @@ package cli
 import (
 	"github.com/spf13/cobra"
 
-	"sapato/internal/tui"
+	"github.com/lthiagol/sapato/internal/tui"
 )
 
 func newTUICmd(opts *globalOpts) *cobra.Command {

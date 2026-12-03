@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"sapato/internal/testfixtures"
+	"github.com/lthiagol/sapato/internal/testfixtures"
 )
 
 const cliNewSkill = "---\nname: cli-new\ndescription: Made from the CLI.\n---\n"

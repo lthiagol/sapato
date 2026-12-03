@@ -15,7 +15,7 @@ import (
 	"strings"
 	"time"
 
-	"sapato/internal/vault"
+	"github.com/lthiagol/sapato/internal/vault"
 )
 
 // Limits and bounds of an import source (spec §7.1).

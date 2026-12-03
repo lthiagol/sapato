@@ -7,8 +7,8 @@ import (
 	"slices"
 	"strings"
 
-	"sapato/internal/config"
-	"sapato/internal/vault"
+	"github.com/lthiagol/sapato/internal/config"
+	"github.com/lthiagol/sapato/internal/vault"
 )
 
 // ReasonModified is the Reason of a skip made because a copy is modified and

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"sapato/internal/vault"
+	"github.com/lthiagol/sapato/internal/vault"
 )
 
 // skillMD returns a valid SKILL.md called name.

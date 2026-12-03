@@ -11,11 +11,11 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 
-	"sapato/internal/config"
-	"sapato/internal/ops"
-	"sapato/internal/testfixtures"
-	"sapato/internal/tui/icons"
-	"sapato/internal/vault"
+	"github.com/lthiagol/sapato/internal/config"
+	"github.com/lthiagol/sapato/internal/ops"
+	"github.com/lthiagol/sapato/internal/testfixtures"
+	"github.com/lthiagol/sapato/internal/tui/icons"
+	"github.com/lthiagol/sapato/internal/vault"
 )
 
 // stripLines strips the color codes from lines.

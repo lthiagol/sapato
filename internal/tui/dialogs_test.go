@@ -12,10 +12,10 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 
-	"sapato/internal/config"
-	"sapato/internal/ops"
-	"sapato/internal/tui/theme"
-	"sapato/internal/vault"
+	"github.com/lthiagol/sapato/internal/config"
+	"github.com/lthiagol/sapato/internal/ops"
+	"github.com/lthiagol/sapato/internal/tui/theme"
+	"github.com/lthiagol/sapato/internal/vault"
 )
 
 // freshSkill is a valid SKILL.md for a skill that the fixtures do not have.

@@ -6,9 +6,9 @@ import (
 	"slices"
 	"strings"
 
-	"sapato/internal/config"
-	"sapato/internal/target"
-	"sapato/internal/vault"
+	"github.com/lthiagol/sapato/internal/config"
+	"github.com/lthiagol/sapato/internal/target"
+	"github.com/lthiagol/sapato/internal/vault"
 )
 
 // Severity ranks a Finding. Doctor exits 1 when any finding is an error.

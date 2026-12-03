@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"sapato/internal/testfixtures"
+	"github.com/lthiagol/sapato/internal/testfixtures"
 )
 
 var installedAt = time.Date(2026, 11, 21, 13, 0, 0, 0, time.UTC)

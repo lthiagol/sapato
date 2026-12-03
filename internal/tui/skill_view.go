@@ -9,8 +9,8 @@ import (
 
 	"github.com/charmbracelet/lipgloss"
 
-	"sapato/internal/ops"
-	"sapato/internal/tui/icons"
+	"github.com/lthiagol/sapato/internal/ops"
+	"github.com/lthiagol/sapato/internal/tui/icons"
 )
 
 // The skill screen of spec §9.3: a sidebar with one row per configured agent, and

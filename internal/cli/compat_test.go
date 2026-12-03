@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"sapato/internal/vault"
+	"github.com/lthiagol/sapato/internal/vault"
 )
 
 // compatSetup isolates HOME, creates an empty vault with one skill, and returns

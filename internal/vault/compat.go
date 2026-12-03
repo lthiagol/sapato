@@ -13,7 +13,7 @@ import (
 
 	"github.com/pelletier/go-toml/v2/unstable"
 
-	"sapato/internal/config"
+	"github.com/lthiagol/sapato/internal/config"
 )
 
 // Compatible reports whether skill works with agent (spec §3). A skill without a

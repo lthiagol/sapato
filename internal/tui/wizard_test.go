@@ -9,7 +9,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"sapato/internal/ops"
+	"github.com/lthiagol/sapato/internal/ops"
 )
 
 // wizardEditor stubs the editor of m: argv is recorded, and the editor "exits" at

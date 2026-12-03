@@ -6,9 +6,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"sapato/internal/config"
-	"sapato/internal/target"
-	"sapato/internal/vault"
+	"github.com/lthiagol/sapato/internal/config"
+	"github.com/lthiagol/sapato/internal/target"
+	"github.com/lthiagol/sapato/internal/vault"
 )
 
 // Uninstall removes the copies of the skills matched by skills from each agent,

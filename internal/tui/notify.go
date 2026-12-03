@@ -9,7 +9,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 
-	"sapato/internal/ops"
+	"github.com/lthiagol/sapato/internal/ops"
 )
 
 // The notifications are the messages of spec §9.6: every action result, error and

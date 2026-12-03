@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"sapato/internal/vault"
+	"github.com/lthiagol/sapato/internal/vault"
 )
 
 // tarEntry is one entry of a test tarball. A zero typeflag means a regular file,

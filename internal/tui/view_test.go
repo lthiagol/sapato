@@ -11,10 +11,10 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/muesli/termenv"
 
-	"sapato/internal/config"
-	"sapato/internal/ops"
-	"sapato/internal/tui/icons"
-	"sapato/internal/vault"
+	"github.com/lthiagol/sapato/internal/config"
+	"github.com/lthiagol/sapato/internal/ops"
+	"github.com/lthiagol/sapato/internal/tui/icons"
+	"github.com/lthiagol/sapato/internal/vault"
 )
 
 // layoutSizes are the terminal sizes the layout must hold at.

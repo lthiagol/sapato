@@ -10,10 +10,10 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"sapato/internal/config"
-	"sapato/internal/tui/icons"
-	"sapato/internal/tui/theme"
-	"sapato/internal/vault"
+	"github.com/lthiagol/sapato/internal/config"
+	"github.com/lthiagol/sapato/internal/tui/icons"
+	"github.com/lthiagol/sapato/internal/tui/theme"
+	"github.com/lthiagol/sapato/internal/vault"
 )
 
 // promptConfig is the config of a run whose file is at path, existing or not. The

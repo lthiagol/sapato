@@ -6,8 +6,8 @@ import (
 	"slices"
 	"testing"
 
-	"sapato/internal/config"
-	"sapato/internal/vault"
+	"github.com/lthiagol/sapato/internal/config"
+	"github.com/lthiagol/sapato/internal/vault"
 )
 
 func TestRefusalsNeedForce(t *testing.T) {

@@ -8,7 +8,7 @@ import (
 	"slices"
 	"strings"
 
-	"sapato/internal/vault"
+	"github.com/lthiagol/sapato/internal/vault"
 )
 
 // ImportOptions are the flags of Import.

@@ -7,8 +7,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"sapato/internal/config"
-	"sapato/internal/vault"
+	"github.com/lthiagol/sapato/internal/config"
+	"github.com/lthiagol/sapato/internal/vault"
 )
 
 // runConfig is the config of a run whose file is at a temp path, existing or not,

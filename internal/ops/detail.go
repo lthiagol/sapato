@@ -3,8 +3,8 @@ package ops
 import (
 	"fmt"
 
-	"sapato/internal/hashdir"
-	"sapato/internal/target"
+	"github.com/lthiagol/sapato/internal/hashdir"
+	"github.com/lthiagol/sapato/internal/target"
 )
 
 // File is a file of a skill folder, as the skill screen lists it.

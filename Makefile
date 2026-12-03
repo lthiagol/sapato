@@ -1,5 +1,8 @@
 BIN  := bin/sapato
 MOCK := $(CURDIR)/.work/mock
+# Printed by `sapato --version`; falls back to dev outside git.
+VERSION := $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
+LDFLAGS := -X github.com/lthiagol/sapato/internal/cli.version=$(VERSION)
 
 # Extra CLI args for `make run`, e.g. make run ARGS="status --json"
 ARGS ?=
@@ -7,7 +10,7 @@ ARGS ?=
 .PHONY: build run test mock mock-reset clean
 
 build:
-	go build -o $(BIN) ./cmd/sapato
+	go build -ldflags '$(LDFLAGS)' -o $(BIN) ./cmd/sapato
 
 test:
 	go test -count=1 ./...

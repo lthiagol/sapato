@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"sapato/internal/config"
-	"sapato/internal/tui/icons"
-	"sapato/internal/tui/theme"
+	"github.com/lthiagol/sapato/internal/config"
+	"github.com/lthiagol/sapato/internal/tui/icons"
+	"github.com/lthiagol/sapato/internal/tui/theme"
 )
 
 func TestConfigShowsUI(t *testing.T) {

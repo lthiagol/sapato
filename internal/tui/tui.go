@@ -7,10 +7,10 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"sapato/internal/config"
-	"sapato/internal/tui/icons"
-	"sapato/internal/tui/theme"
-	"sapato/internal/vault"
+	"github.com/lthiagol/sapato/internal/config"
+	"github.com/lthiagol/sapato/internal/tui/icons"
+	"github.com/lthiagol/sapato/internal/tui/theme"
+	"github.com/lthiagol/sapato/internal/vault"
 )
 
 // Run opens the UI on the vault in cfg and blocks until the user quits. It

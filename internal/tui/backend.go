@@ -6,10 +6,10 @@ import (
 	"strings"
 	"time"
 
-	"sapato/internal/config"
-	"sapato/internal/ops"
-	"sapato/internal/target"
-	"sapato/internal/vault"
+	"github.com/lthiagol/sapato/internal/config"
+	"github.com/lthiagol/sapato/internal/ops"
+	"github.com/lthiagol/sapato/internal/target"
+	"github.com/lthiagol/sapato/internal/vault"
 )
 
 // Backend is the set of ops calls the UI makes. The real one wraps a vault;

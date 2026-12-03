@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"sapato/internal/hashdir"
+	"github.com/lthiagol/sapato/internal/hashdir"
 )
 
 func TestRootHasFixtures(t *testing.T) {

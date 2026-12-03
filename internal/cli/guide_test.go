@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"sapato/internal/vault"
+	"github.com/lthiagol/sapato/internal/vault"
 )
 
 func TestGuidePrintsToStdout(t *testing.T) {

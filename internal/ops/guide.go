@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"strings"
 
-	"sapato/internal/config"
-	"sapato/internal/hashdir"
-	"sapato/internal/vault"
+	"github.com/lthiagol/sapato/internal/config"
+	"github.com/lthiagol/sapato/internal/hashdir"
+	"github.com/lthiagol/sapato/internal/vault"
 )
 
 // guideSkill is the name of the vault skill that GuideInstall writes.
