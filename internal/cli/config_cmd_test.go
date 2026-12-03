@@ -157,6 +157,12 @@ func TestConfigShowsAgents(t *testing.T) {
 			content: "[agents]\nzeta = \"/z\"\ncursor = \"/c\"\nagents = { path = \"/a\", reads = [\"/r\"] }\n",
 			want:    []string{"zeta", "cursor", "agents"},
 		},
+		{
+			name:    "install mode is printed, top level and per agent",
+			content: "install = \"symlink\"\n[agents]\nzeta = \"/z\"\ncursor = { path = \"/c\", install = \"copy\" }\n",
+			want:    []string{"zeta", "cursor"},
+			notes:   []string{"install: symlink\n", "INSTALL\n", "/z    -           symlink\n", "copy\n"},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -177,7 +183,7 @@ func TestConfigShowsAgents(t *testing.T) {
 			}
 			var ids []string
 			for _, line := range strings.Split(stdout, "\n") {
-				if f := strings.Fields(line); len(f) > 0 && f[0] != "AGENT" && f[0] != "vault:" && f[0] != "theme:" && f[0] != "icons:" && f[0] != "note:" {
+				if f := strings.Fields(line); len(f) > 0 && f[0] != "AGENT" && f[0] != "vault:" && f[0] != "install:" && f[0] != "theme:" && f[0] != "icons:" && f[0] != "note:" {
 					ids = append(ids, f[0])
 				}
 			}

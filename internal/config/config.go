@@ -23,6 +23,34 @@ type Agent struct {
 	// ReadDirs are the extra dirs the agent reads besides Path (spec §2), with ~
 	// expanded.
 	ReadDirs []string
+	// Install is the agent's install mode (spec §8.1): its own install key, else
+	// the top-level one, else InstallCopy. An empty value counts as InstallCopy.
+	Install string
+}
+
+// Install modes (spec §8.1).
+const (
+	InstallCopy    = "copy"
+	InstallSymlink = "symlink"
+)
+
+// installModes lists the valid install modes.
+var installModes = []string{InstallCopy, InstallSymlink}
+
+// Mode returns the agent's install mode, InstallCopy when unset.
+func (a Agent) Mode() string {
+	if a.Install == "" {
+		return InstallCopy
+	}
+	return a.Install
+}
+
+// validateInstall returns an error listing the valid modes when mode is not one.
+func validateInstall(mode string) error {
+	if slices.Contains(installModes, mode) {
+		return nil
+	}
+	return fmt.Errorf("unknown install mode %q (valid: %s)", mode, strings.Join(installModes, ", "))
 }
 
 // Config is the resolved configuration with ~ expanded.
@@ -35,8 +63,10 @@ type Config struct {
 	// has no [agents] table.
 	DefaultAgents bool
 	Vault         string
-	Agents        []Agent
-	UI            UI
+	// Install is the top-level install mode, InstallCopy by default.
+	Install string
+	Agents  []Agent
+	UI      UI
 }
 
 // UI is the [ui] section: the color theme and icon set of the TUI.
@@ -53,9 +83,10 @@ type uiSettings struct {
 // file is the TOML document. Each [agents] value is a path string or an inline
 // table, decoded as any and checked by agentFromValue.
 type file struct {
-	Vault  *string        `toml:"vault"`
-	Agents map[string]any `toml:"agents"`
-	UI     uiSettings     `toml:"ui"`
+	Vault   *string        `toml:"vault"`
+	Install *string        `toml:"install"`
+	Agents  map[string]any `toml:"agents"`
+	UI      uiSettings     `toml:"ui"`
 }
 
 const (
@@ -143,7 +174,7 @@ var builtinAgents = []Agent{
 // A missing file yields the defaults.
 func Load(path string, home string) (Config, error) {
 	path = Path(path, home)
-	cfg := Config{Path: path, Vault: defaultVault, UI: UI{Theme: defaultTheme, Icons: defaultIcons}}
+	cfg := Config{Path: path, Vault: defaultVault, Install: InstallCopy, UI: UI{Theme: defaultTheme, Icons: defaultIcons}}
 
 	var f file
 	var names []string
@@ -172,6 +203,13 @@ func Load(path string, home string) (Config, error) {
 	}
 	cfg.Vault = expandHome(cfg.Vault, home)
 
+	if f.Install != nil {
+		cfg.Install = *f.Install
+	}
+	if err := validateInstall(cfg.Install); err != nil {
+		return Config{}, fmt.Errorf("config %s: install: %w", path, err)
+	}
+
 	if f.UI.Theme != nil {
 		cfg.UI.Theme = *f.UI.Theme
 	}
@@ -193,6 +231,11 @@ func Load(path string, home string) (Config, error) {
 	} else {
 		cfg.DefaultAgents = true
 		cfg.Agents = defaultAgents(home)
+	}
+	for i := range cfg.Agents {
+		if cfg.Agents[i].Install == "" {
+			cfg.Agents[i].Install = cfg.Install
+		}
 	}
 
 	owner := make(map[string]string, len(cfg.Agents))
@@ -251,8 +294,8 @@ func agentFromValue(name string, value any, home string) (Agent, error) {
 		return Agent{ID: name, Path: expandHome(v, home), ReadDirs: builtinReads(name, home)}, nil
 	case map[string]any:
 		for _, key := range slices.Sorted(maps.Keys(v)) {
-			if key != "path" && key != "reads" {
-				return Agent{}, fmt.Errorf("agents.%s: unknown key %q (valid: path, reads)", name, key)
+			if key != "path" && key != "reads" && key != "install" {
+				return Agent{}, fmt.Errorf("agents.%s: unknown key %q (valid: path, reads, install)", name, key)
 			}
 		}
 		p, ok := v["path"].(string)
@@ -273,9 +316,20 @@ func agentFromValue(name string, value any, home string) (Agent, error) {
 				reads = append(reads, expandHome(s, home))
 			}
 		}
-		return Agent{ID: name, Path: expandHome(p, home), ReadDirs: reads}, nil
+		var mode string
+		if raw, ok := v["install"]; ok {
+			s, ok := raw.(string)
+			if !ok {
+				return Agent{}, fmt.Errorf("agents.%s: install must be a string (valid: %s)", name, strings.Join(installModes, ", "))
+			}
+			if err := validateInstall(s); err != nil {
+				return Agent{}, fmt.Errorf("agents.%s: install: %w", name, err)
+			}
+			mode = s
+		}
+		return Agent{ID: name, Path: expandHome(p, home), ReadDirs: reads, Install: mode}, nil
 	default:
-		return Agent{}, fmt.Errorf("agents.%s: must be a path string or an inline table with path and reads", name)
+		return Agent{}, fmt.Errorf("agents.%s: must be a path string or an inline table with path, reads and install", name)
 	}
 }
 
@@ -364,6 +418,14 @@ func DefaultText() string {
 	fmt.Fprintf(&b, "# Default: %s\n", defaultVault)
 	fmt.Fprintf(&b, "vault = %q\n\n", defaultVault)
 
+	b.WriteString("# How skills are installed into the agents' folders:\n")
+	b.WriteString("#   - copy     a copy of the vault folder (edits in an agent show as `modified`)\n")
+	b.WriteString("#   - symlink  a link to the vault folder (always in sync; edits change the vault)\n")
+	b.WriteString("# An agent can override it: name = { path = \"path\", install = \"symlink\" }.\n")
+	b.WriteString("# `sapato sync` converts existing installs to the mode set here.\n")
+	fmt.Fprintf(&b, "# Default: %s\n", InstallCopy)
+	fmt.Fprintf(&b, "install = %q\n\n", InstallCopy)
+
 	b.WriteString(`# The skill folders, per harness, that sapato manages.
 # Order here = order in the UI. Comment a line out to stop managing it.
 # No [agents] table = the built-in defaults below; an empty table = no agents.
@@ -371,6 +433,7 @@ func DefaultText() string {
 # Example:
 #   name = "path"
 #   name = { path = "path", reads = ["other dir this harness also reads"] }
+#   name = { path = "path", install = "symlink" }
 `)
 	b.WriteString("# `reads` is only used by `sapato doctor` to spot skills visible twice.\n")
 	b.WriteString("[agents]\n")

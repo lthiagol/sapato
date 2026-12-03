@@ -284,3 +284,54 @@ func TestExec(t *testing.T) {
 		})
 	}
 }
+
+func TestHashSymlinkedRoot(t *testing.T) {
+	real := filepath.Join(t.TempDir(), "skill")
+	writeFiles(t, real, map[string]string{"SKILL.md": "s", "a/b.md": "b", ".hidden": "h"})
+	links := t.TempDir()
+	tests := []struct {
+		name   string
+		target string // the link value
+	}{
+		{"absolute link", real},
+		{"relative link", mustRel(t, links, real)},
+	}
+	want := mustHash(t, real)
+	for i, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			link := filepath.Join(links, "l"+string(rune('0'+i)))
+			if err := os.Symlink(tt.target, link); err != nil {
+				t.Fatal(err)
+			}
+			if got := mustHash(t, link); got != want {
+				t.Errorf("Hash(link) = %s, want the resolved dir's %s", got, want)
+			}
+			files, err := Files(link)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(files) != 2 || files[0].Rel != "SKILL.md" || files[1].Rel != "a/b.md" {
+				t.Errorf("Files(link) = %+v, want SKILL.md and a/b.md", files)
+			}
+		})
+	}
+}
+
+func TestHashBrokenSymlinkRoot(t *testing.T) {
+	link := filepath.Join(t.TempDir(), "l")
+	if err := os.Symlink(filepath.Join(t.TempDir(), "gone"), link); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Hash(link); err == nil {
+		t.Error("Hash(broken link) returned nil error")
+	}
+}
+
+func mustRel(t *testing.T, base, target string) string {
+	t.Helper()
+	rel, err := filepath.Rel(base, target)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return rel
+}

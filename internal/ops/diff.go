@@ -35,6 +35,21 @@ type FileChange struct {
 	Diff   string     // unified diff of a text file, from the copy to the vault
 }
 
+// LinkNote returns the message diff prints instead of a diff for a synced
+// symlinked pair (spec §8.1), or "" for any other pair.
+func LinkNote(v *vault.Vault, agent config.Agent, skill string) (string, error) {
+	rows, err := Status(v, []config.Agent{agent}, Filter{Skills: []string{skill}})
+	if err != nil {
+		return "", fmt.Errorf("diff: %w", err)
+	}
+	for _, r := range rows {
+		if r.Skill == skill && r.Mode == ModeSymlink && r.Status == Synced {
+			return fmt.Sprintf("%s in %s: symlink to the vault, no differences", skill, agent.ID), nil
+		}
+	}
+	return "", nil
+}
+
 // Diff lists the files whose content or mode bits differ between the installed
 // copy of skill in agent and the vault skill. Files are compared with the same
 // rules as the content hash (spec §4). In a text diff the installed copy is the

@@ -2,6 +2,16 @@
 
 What shipped, newest first. One entry per task. When an item ships, remove it from `TODO.md` in the same commit.
 
+## 34 — Symlink install mode
+
+- Config: top-level `install = "copy" | "symlink"` and a per-agent `install` override. `sapato config` prints the modes; the default config documents them.
+- A symlinked install is a link to the absolute vault folder. The lock records `mode: symlink` (omitted for copies; lock version stays 1), and `status --json` reports `mode` for managed pairs.
+- Status of a link: `synced` when it points to the vault, `missing`, `orphaned` when the vault skill is gone, `modified` when it points elsewhere or a folder replaced it. A copy entry that finds a link is `modified`.
+- Uninstall and replacement never follow a link, so the vault folder is never touched. `update` skips links, `diff` says `symlink to the vault, no differences`, `adopt` refuses a symlink and ADOPT does not list one.
+- Vault guard: sapato refuses to remove or replace a target entry that resolves to the vault folder or inside it (an agent dir that is, or links to, `<vault>/skills`), even with `--force`.
+- `install`, `sync` and the TUI `A` convert installs to the agent's mode; a `modified` copy needs `--force`. `doctor` warns on each mode mismatch.
+- TUI details line 2 shows ` → <link value>` for a symlinked install.
+
 ## 33 — Open nits
 
 - Confirm boxes wrap a long question or detail line to two lines, the second ending in `…` when it is still cut.

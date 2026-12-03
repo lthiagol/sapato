@@ -2,6 +2,7 @@ package ops
 
 import (
 	"fmt"
+	"os"
 
 	"github.com/lthiagol/sapato/internal/hashdir"
 	"github.com/lthiagol/sapato/internal/target"
@@ -37,4 +38,18 @@ func LockEntry(agentDir, skill string) (entry target.LockEntry, ok bool, err err
 	}
 	entry, ok = lock.Skills[skill]
 	return entry, ok, nil
+}
+
+// LinkValue returns the value of the symlink at path, or "" when path is not a
+// symlink or does not exist.
+func LinkValue(path string) (string, error) {
+	link, err := isSymlink(path)
+	if err != nil || !link {
+		return "", err
+	}
+	value, err := os.Readlink(path)
+	if err != nil {
+		return "", fmt.Errorf("link %s: %w", path, err)
+	}
+	return value, nil
 }

@@ -260,6 +260,8 @@ func (m Model) detailLines(w int) []string {
 		where := filepath.Join(a.Path, m.open)
 		if !hasFolder(state) {
 			where += " (not installed)"
+		} else if d, ok := m.shownDetail(); ok && d.link != "" {
+			where += " → " + d.link
 		}
 		add(seg{"  " + where, dim})
 	}

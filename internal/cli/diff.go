@@ -33,6 +33,14 @@ func newDiffCmd(opts *globalOpts) *cobra.Command {
 			if err != nil {
 				return err
 			}
+			note, err := ops.LinkNote(v, selected[0], args[0])
+			if err != nil {
+				return err
+			}
+			if note != "" {
+				_, err := fmt.Fprintln(cmd.OutOrStdout(), note)
+				return err
+			}
 			changes, err := ops.Diff(v, selected[0], args[0])
 			if err != nil {
 				return err

@@ -29,7 +29,15 @@ type LockEntry struct {
 	Hash        string    `json:"hash"`
 	Version     string    `json:"version"`
 	InstalledAt time.Time `json:"installed_at"`
+	// Mode is ModeSymlink for a symlinked install and empty for a copy (spec §5).
+	Mode string `json:"mode,omitempty"`
 }
+
+// ModeSymlink is the LockEntry.Mode of a symlinked install.
+const ModeSymlink = "symlink"
+
+// Symlinked reports whether e records a symlinked install.
+func (e LockEntry) Symlinked() bool { return e.Mode == ModeSymlink }
 
 // ReadLock reads the lock file in dir. A missing file yields an empty lock.
 func ReadLock(dir string) (Lock, error) {

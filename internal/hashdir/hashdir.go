@@ -22,8 +22,16 @@ type File struct {
 }
 
 // Files lists the regular files under dir, sorted by Rel. Paths with a
-// component starting with "." and symlinks are skipped.
+// component starting with "." and symlinks are skipped. When dir itself is a
+// symlink, the directory it resolves to is listed, and Path is under it.
 func Files(dir string) ([]File, error) {
+	if info, err := os.Lstat(dir); err == nil && info.Mode()&fs.ModeSymlink != 0 {
+		resolved, err := filepath.EvalSymlinks(dir)
+		if err != nil {
+			return nil, err
+		}
+		dir = resolved
+	}
 	var files []File
 	err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {

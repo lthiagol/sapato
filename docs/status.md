@@ -31,6 +31,7 @@ All tasks 01–15 are approved and committed (one commit per task). The CLI (§7
 - **ADD screen (task 28):** `n` opens ADD with Create, Import and Adopt rows and a live unmanaged count. The bar shows `n add`; `a` and `I` still work and are listed in HELP.
 - **Grid centering (task 29):** the grid's text (first SKILL character to the last agent icon) is centered, not its padded block.
 - **Titled blocks sized by content (task 30):** a titled screen's block is as wide as its widest line, between 60 and two thirds of the terminal, and centered. The IMPORT steps and the NEW steps each share one width.
+- **Symlink install mode (task 34):** top-level and per-agent `install = "copy" | "symlink"`. A link points at the absolute vault folder; the lock records `mode: symlink`. Links are never followed on removal. `install`, `sync` and `A` convert to the agent's mode, and `doctor` warns on mismatches. Details line 2 shows ` → <link value>`.
 
 ## Open nits (optional, from the last review)
 

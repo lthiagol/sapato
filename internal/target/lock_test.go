@@ -45,6 +45,13 @@ func TestReadLock(t *testing.T) {
 			}},
 		},
 		{
+			name:    "symlink mode",
+			content: `{"version":1,"skills":{"a":{"hash":"sha256:ab","version":"","installed_at":"2026-11-21T13:00:00Z","mode":"symlink"}}}`,
+			want: Lock{Version: 1, Skills: map[string]LockEntry{
+				"a": {Hash: "sha256:ab", InstalledAt: installedAt, Mode: ModeSymlink},
+			}},
+		},
+		{
 			name:     "corrupt JSON names the file",
 			content:  `{"version": 1,`,
 			wantErr:  "parse lock",
@@ -273,6 +280,42 @@ func TestRemoveLock(t *testing.T) {
 			}
 			if got, err := LockExists(dir); err != nil || got {
 				t.Errorf("after RemoveLock: LockExists() = %t, %v; want absent", got, err)
+			}
+		})
+	}
+}
+
+func TestWriteLockMode(t *testing.T) {
+	tests := []struct {
+		name     string
+		entry    LockEntry
+		wantMode bool // the file has a "mode" key
+	}{
+		{"copy omits mode", LockEntry{Hash: "sha256:ab", InstalledAt: installedAt}, false},
+		{"symlink writes mode", LockEntry{Hash: "sha256:ab", InstalledAt: installedAt, Mode: ModeSymlink}, true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			dir := t.TempDir()
+			if err := WriteLock(dir, Lock{Skills: map[string]LockEntry{"a": tt.entry}}); err != nil {
+				t.Fatal(err)
+			}
+			data, err := os.ReadFile(filepath.Join(dir, lockName))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := strings.Contains(string(data), `"mode"`); got != tt.wantMode {
+				t.Errorf("file has mode = %v, want %v:\n%s", got, tt.wantMode, data)
+			}
+			if !strings.Contains(string(data), `"version": 1`) {
+				t.Errorf("lock version is not 1:\n%s", data)
+			}
+			l, err := ReadLock(dir)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if l.Skills["a"] != tt.entry || l.Skills["a"].Symlinked() != tt.wantMode {
+				t.Errorf("read back %+v, want %+v", l.Skills["a"], tt.entry)
 			}
 		})
 	}

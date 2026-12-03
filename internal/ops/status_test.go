@@ -218,9 +218,9 @@ func TestStatusFilter(t *testing.T) {
 			name:  "glob selects skills and keeps agent order",
 			globs: []string{"mocked-skill-0000[12]"},
 			want: []Row{
-				{Skill: "mocked-skill-00001", Agent: "claude", Status: Synced, Compatible: true},
-				{Skill: "mocked-skill-00001", Agent: "agents", Status: Synced, Compatible: true},
-				{Skill: "mocked-skill-00002", Agent: "claude", Status: Outdated, Compatible: true},
+				{Skill: "mocked-skill-00001", Agent: "claude", Status: Synced, Compatible: true, Mode: ModeCopy},
+				{Skill: "mocked-skill-00001", Agent: "agents", Status: Synced, Compatible: true, Mode: ModeCopy},
+				{Skill: "mocked-skill-00002", Agent: "claude", Status: Outdated, Compatible: true, Mode: ModeCopy},
 				{Skill: "mocked-skill-00002", Agent: "agents", Status: NotInstalled, Compatible: true},
 			},
 		},
@@ -234,7 +234,7 @@ func TestStatusFilter(t *testing.T) {
 			globs: []string{"hand-*", "mocked-skill-00098"},
 			want: []Row{
 				{Skill: "hand-made-skill", Agent: "claude", Status: Unmanaged, Compatible: true},
-				{Skill: "mocked-skill-00098", Agent: "claude", Status: Missing, Compatible: true},
+				{Skill: "mocked-skill-00098", Agent: "claude", Status: Missing, Compatible: true, Mode: ModeCopy},
 			},
 		},
 		{

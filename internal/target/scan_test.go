@@ -34,14 +34,24 @@ func TestScan(t *testing.T) {
 			want: []string{"alpha", "mid", "zeta"},
 		},
 		{
-			name: "symlinked folder is skipped",
+			name: "symlink to a folder is listed, broken and file links are not",
 			setup: func(t *testing.T, dir string) {
 				mkdirs(t, dir, "real")
-				if err := os.Symlink("real", filepath.Join(dir, "linked")); err != nil {
-					t.Fatal(err)
+				writeFile(t, filepath.Join(dir, "loose.md"), "x")
+				outside := t.TempDir()
+				for link, dest := range map[string]string{
+					"linked":     "real",
+					"abs-linked": outside,
+					"broken":     filepath.Join(outside, "gone"),
+					"file-link":  "loose.md",
+					".hidden":    outside,
+				} {
+					if err := os.Symlink(dest, filepath.Join(dir, link)); err != nil {
+						t.Fatal(err)
+					}
 				}
 			},
-			want: []string{"real"},
+			want: []string{"abs-linked", "linked", "real"},
 		},
 	}
 	for _, tt := range tests {

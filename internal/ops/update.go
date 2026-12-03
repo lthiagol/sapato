@@ -78,10 +78,13 @@ func Update(v *vault.Vault, agents []config.Agent, skills []string, opts Options
 		}
 		return nil, fmt.Errorf("update: invalid skills are never installed: %s", strings.Join(list, ", "))
 	}
+	if err := checkVaultGuard(v, actions); err != nil {
+		return nil, fmt.Errorf("update: %w", err)
+	}
 	if opts.DryRun {
 		return actions, nil
 	}
-	if err := applyActions(actions, byName, dirs); err != nil {
+	if err := applyActions(actions, byName, agents); err != nil {
 		return nil, err
 	}
 	return actions, nil

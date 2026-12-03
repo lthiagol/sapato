@@ -26,7 +26,7 @@ func newConfigCmd(opts *globalOpts) *cobra.Command {
 				return err
 			}
 			out := cmd.OutOrStdout()
-			fmt.Fprintf(out, "vault: %s\ntheme: %s\nicons: %s\n\n", cfg.Vault, cfg.UI.Theme, cfg.UI.Icons)
+			fmt.Fprintf(out, "vault: %s\ninstall: %s\ntheme: %s\nicons: %s\n\n", cfg.Vault, cfg.Install, cfg.UI.Theme, cfg.UI.Icons)
 			if err := printAgents(out, cfg); err != nil {
 				return err
 			}
@@ -150,13 +150,13 @@ func newListCmd(opts *globalOpts) *cobra.Command {
 	}
 }
 
-// printAgents prints the configured agents in config order, with their path and
-// the dirs they also read.
+// printAgents prints the configured agents in config order, with their path, the
+// dirs they also read and their install mode.
 func printAgents(out io.Writer, cfg config.Config) error {
 	w := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
-	fmt.Fprintln(w, "AGENT\tPATH\tALSO READS")
+	fmt.Fprintln(w, "AGENT\tPATH\tALSO READS\tINSTALL")
 	for _, a := range cfg.Agents {
-		fmt.Fprintf(w, "%s\t%s\t%s\n", a.ID, a.Path, orDash(strings.Join(a.ReadDirs, ", ")))
+		fmt.Fprintf(w, "%s\t%s\t%s\t%s\n", a.ID, a.Path, orDash(strings.Join(a.ReadDirs, ", ")), a.Mode())
 	}
 	return w.Flush()
 }

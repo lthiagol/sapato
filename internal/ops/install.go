@@ -136,50 +136,115 @@ func Install(v *vault.Vault, agents []config.Agent, skills []string, opts Option
 	if len(msgs) > 0 {
 		return nil, fmt.Errorf("install: %w", forceRefusal(strings.Join(msgs, "; ")+" (use --force)", reasons...))
 	}
+	if err := checkVaultGuard(v, actions); err != nil {
+		return nil, fmt.Errorf("install: %w", err)
+	}
 	if opts.DryRun {
 		return actions, nil
 	}
-	if err := applyActions(actions, byName, dirs); err != nil {
+	if err := applyActions(actions, byName, agents); err != nil {
 		return nil, err
 	}
 	return actions, nil
 }
 
-// applyActions installs the skill of each action that is not a skip. The
-// actions come from a plan that already passed its checks.
-func applyActions(actions []Action, byName map[string]vault.Skill, dirs map[string]string) error {
+// applyActions installs the skill of each action that is not a skip, in the
+// install mode of its agent. The actions come from a plan that already passed
+// its checks.
+func applyActions(actions []Action, byName map[string]vault.Skill, agents []config.Agent) error {
+	byID := make(map[string]config.Agent, len(agents))
+	for _, a := range agents {
+		byID[a.ID] = a
+	}
 	now := time.Now().UTC()
 	for _, a := range actions {
 		if a.Op == OpSkip {
 			continue
 		}
-		if err := installSkill(dirs[a.Agent], byName[a.Skill], now); err != nil {
+		agent := byID[a.Agent]
+		if err := installSkill(agent.Path, byName[a.Skill], now, agent.Mode()); err != nil {
 			return fmt.Errorf("%s %s in %s: %w", a.Op, a.Skill, a.Agent, err)
 		}
 	}
 	return nil
 }
 
-// installSkill copies s into the agent directory dir and records it in the lock.
-// The copy is staged in a hidden folder and renamed into place (spec §8).
-func installSkill(dir string, s vault.Skill, now time.Time) error {
+// installSkill installs s into the agent directory dir in the given mode and
+// records it in the lock. A copy, or a link to the vault folder, is staged under a
+// hidden name and renamed into place (spec §8, §8.1).
+func installSkill(dir string, s vault.Skill, now time.Time, mode string) error {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
-	if err := placeSkill(s.Dir, filepath.Join(dir, s.Name)); err != nil {
+	dest := filepath.Join(dir, s.Name)
+	place := placeSkill
+	if mode == ModeSymlink {
+		place = placeLink
+	}
+	if err := place(s.Dir, dest); err != nil {
 		return err
 	}
-	return recordLock(dir, s, now)
+	return recordLockMode(dir, s, now, mode)
 }
 
-// recordLock adds s to the lock of the agent directory dir, as installed at now.
+// recordLock adds s to the lock of the agent directory dir as a copy installed at now.
 func recordLock(dir string, s vault.Skill, now time.Time) error {
+	return recordLockMode(dir, s, now, ModeCopy)
+}
+
+// recordLockMode adds s to the lock of the agent directory dir, as installed at
+// now in mode.
+func recordLockMode(dir string, s vault.Skill, now time.Time, mode string) error {
 	lock, err := target.ReadLock(dir)
 	if err != nil {
 		return err
 	}
-	lock.Skills[s.Name] = target.LockEntry{Hash: s.Hash, Version: s.Version, InstalledAt: now}
+	entry := target.LockEntry{Hash: s.Hash, Version: s.Version, InstalledAt: now}
+	if mode == ModeSymlink {
+		entry.Mode = target.ModeSymlink
+	}
+	lock.Skills[s.Name] = entry
 	return target.WriteLock(dir, lock)
+}
+
+// placeLink makes dest a symlink to the vault skill folder src, replacing what
+// dest holds. The link value is src made absolute and cleaned, not resolved. The
+// link is made under a hidden sibling name and renamed into place.
+func placeLink(src, dest string) error {
+	value, err := filepath.Abs(src)
+	if err != nil {
+		return err
+	}
+	tmp := filepath.Join(filepath.Dir(dest), "."+filepath.Base(dest)+".sapato-tmp")
+	if err := removeEntry(tmp); err != nil {
+		return err
+	}
+	if err := os.Symlink(value, tmp); err != nil {
+		return fmt.Errorf("create link: %w", err)
+	}
+	if err := removeEntry(dest); err != nil {
+		_ = os.Remove(tmp)
+		return fmt.Errorf("remove old copy: %w", err)
+	}
+	if err := renamePath(tmp, dest); err != nil {
+		_ = os.Remove(tmp)
+		return fmt.Errorf("rename into place: %w", err)
+	}
+	return nil
+}
+
+// removeEntry removes the entry at path without following it: a symlink is
+// unlinked and never what it points to, a folder is removed with its contents. A
+// missing path is not an error.
+func removeEntry(path string) error {
+	link, err := isSymlink(path)
+	if err != nil {
+		return err
+	}
+	if link {
+		return os.Remove(path)
+	}
+	return os.RemoveAll(path)
 }
 
 // placeSkill copies the skill folder src to dest, replacing what dest holds.
@@ -189,7 +254,7 @@ func placeSkill(src, dest string) error {
 	if err := stageSkill(src, tmp); err != nil {
 		return err
 	}
-	if err := os.RemoveAll(dest); err != nil {
+	if err := removeEntry(dest); err != nil {
 		_ = os.RemoveAll(tmp)
 		return fmt.Errorf("remove old copy: %w", err)
 	}
@@ -276,7 +341,7 @@ func stageSkill(src, tmp string) (err error) {
 			_ = os.RemoveAll(tmp)
 		}
 	}()
-	if err := os.RemoveAll(tmp); err != nil {
+	if err := removeEntry(tmp); err != nil {
 		return err
 	}
 	files, err := hashdir.Files(src)

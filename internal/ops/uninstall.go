@@ -2,7 +2,6 @@ package ops
 
 import (
 	"fmt"
-	"os"
 	"path/filepath"
 	"strings"
 
@@ -65,6 +64,9 @@ func Uninstall(v *vault.Vault, agents []config.Agent, skills []string, opts Opti
 	if len(modified) > 0 {
 		return nil, fmt.Errorf("uninstall: %w", forceRefusal(fmt.Sprintf("refusing to remove %s (use --force)", strings.Join(modified, "; ")), reasons...))
 	}
+	if err := checkVaultGuard(v, actions); err != nil {
+		return nil, fmt.Errorf("uninstall: %w", err)
+	}
 	if opts.DryRun {
 		return actions, nil
 	}
@@ -80,14 +82,14 @@ func Uninstall(v *vault.Vault, agents []config.Agent, skills []string, opts Opti
 	return actions, nil
 }
 
-// uninstallSkill removes the folder name from the agent directory dir and drops
-// its lock entry.
+// uninstallSkill removes the entry name from the agent directory dir and drops
+// its lock entry. A symlink is removed itself, never what it points to.
 func uninstallSkill(dir, name string) error {
 	lock, err := target.ReadLock(dir)
 	if err != nil {
 		return err
 	}
-	if err := os.RemoveAll(filepath.Join(dir, name)); err != nil {
+	if err := removeEntry(filepath.Join(dir, name)); err != nil {
 		return err
 	}
 	delete(lock.Skills, name)

@@ -45,6 +45,7 @@ sapato             # TUI
 
 ```toml
 vault = "~/sapato-vault"
+install = "copy"             # copy | symlink (see below)
 
 [ui]
 theme = "catppuccin-mocha"   # catppuccin-{latte,frappe,macchiato,mocha}, dracula, dracula-alucard, nord, nord-light
@@ -58,9 +59,17 @@ opencode = "~/.config/opencode/skills"
 agents   = "~/.agents/skills"
 # codex  = "~/.codex/skills"                                         # comment a line to stop managing it
 # work   = { path = "~/work/.claude/skills", reads = ["~/.agents/skills"] }
+# dev    = { path = "~/dev/skills", install = "symlink" }
 ```
 
 Every agent stores skills the same way (`<path>/<skill>/…`), so supporting a new agent is one line. `reads` lists extra dirs an agent also reads, so `doctor` can flag skills it would see twice (built-ins already know theirs). Two agents can't share a path.
+
+`install` picks how skills land in an agent's folder; an agent's own `install` overrides it:
+
+- `copy` (default): a copy of the vault folder. Edits in the agent folder show as `modified`, and `update` brings new vault content over.
+- `symlink`: `<agent dir>/<skill>` is a link to the vault folder (its absolute path). It is always in sync and never `outdated`. **Edits made through the agent folder edit the vault itself.** `uninstall` removes the link only, never the vault folder. `adopt` refuses a symlink, and `diff` reports `symlink to the vault, no differences`.
+
+After changing the mode, `sapato sync` (or `install`, or `A` in the TUI) converts existing installs; a `modified` copy is skipped unless `--force`. `sapato doctor` warns about every install whose mode differs from its agent's.
 
 ## Vault format
 

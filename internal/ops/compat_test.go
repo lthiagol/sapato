@@ -310,8 +310,8 @@ func TestStatusCompatible(t *testing.T) {
 	}
 	want := []Row{
 		// Installed in claude, which the skill is not compatible with: status is kept.
-		{Skill: "mocked-skill-00001", Agent: "claude", Status: Synced, Compatible: false},
-		{Skill: "mocked-skill-00001", Agent: "agents", Status: Synced, Compatible: true},
+		{Skill: "mocked-skill-00001", Agent: "claude", Status: Synced, Compatible: false, Mode: ModeCopy},
+		{Skill: "mocked-skill-00001", Agent: "agents", Status: Synced, Compatible: true, Mode: ModeCopy},
 		// Not installed in claude and not compatible: incompatible replaces not-installed.
 		{Skill: "mocked-skill-00006", Agent: "claude", Status: Incompatible, Compatible: false},
 		{Skill: "mocked-skill-00006", Agent: "agents", Status: NotInstalled, Compatible: true},

@@ -318,6 +318,28 @@ func TestLockEntryReadsTheDetailOfTheCursorAgent(t *testing.T) {
 	}
 }
 
+func TestSymlinkedInstallShowsItsLinkValue(t *testing.T) {
+	long := "/vault/" + strings.Repeat("deep/", 40) + "alpha"
+	b := &fakeBackend{
+		rows: []ops.Row{row("alpha", "claude", ops.Synced), row("alpha", "cursor", ops.Synced)},
+		links: map[string]string{
+			"/agents/claude/alpha": "/vault/skills/alpha",
+			"/agents/cursor/alpha": long,
+		},
+		files: map[string][]ops.File{"/vault/skills/alpha": {{Path: "SKILL.md", Size: 70}}},
+	}
+	m := onSkill(t, sized(t, loaded(t, b, []config.Agent{claude, cursorAgent}), 120, 40), "alpha", "claude")
+	section, _ := agentSection(m, "claude")
+	if want := "  /agents/claude/alpha → /vault/skills/alpha"; section == nil || section[1] != want {
+		t.Errorf("claude line 2 = %q, want %q", section, want)
+	}
+	m = press(t, m, "down")
+	section, _ = agentSection(m, "cursor")
+	if section == nil || !strings.HasPrefix(section[1], "  /agents/cursor/alpha → /vault/deep/") || !strings.HasSuffix(section[1], "…") {
+		t.Errorf("cursor line 2 = %q, want the link value cut with …", section)
+	}
+}
+
 // sidebarWidth is the width of the sidebar pane in view, the margin left out.
 func sidebarWidth(t *testing.T, view string) int {
 	t.Helper()

@@ -42,6 +42,8 @@ type fakeBackend struct {
 	// agent, is what LockEntry returns.
 	files   map[string][]ops.File
 	entries map[string]target.LockEntry
+	// links, by a skill's folder in an agent, is what LinkValue returns.
+	links map[string]string
 	// filesErr and lockErr are what Files and LockEntry fail with.
 	filesErr, lockErr error
 	// compatList is what ToggleCompat returns, and compatErr its error.
@@ -222,6 +224,10 @@ func (f *fakeBackend) Files(dir string) ([]ops.File, error) {
 func (f *fakeBackend) LockEntry(agentDir, skill string) (target.LockEntry, bool, error) {
 	e, ok := f.entries[filepath.Join(agentDir, skill)]
 	return e, ok, f.lockErr
+}
+
+func (f *fakeBackend) LinkValue(path string) (string, error) {
+	return f.links[path], nil
 }
 
 var (

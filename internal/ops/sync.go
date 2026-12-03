@@ -20,7 +20,8 @@ type SyncOptions struct {
 
 // Sync applies the [assignments] of the vault to the agents (spec §3, §7). An
 // agent with an assignment entry gets its assigned skills installed when missing
-// and updated when outdated, through Install and Update. With Prune its managed
+// and updated when outdated, through Install and Update. A synced skill installed
+// in another mode than the agent's is re-installed in the agent's mode. With Prune its managed
 // skills that are not assigned are uninstalled, through Uninstall. An assignment
 // that names an agent not in agents is skipped as "not configured here", never an
 // error. Every check runs before the first change, so a refusal changes nothing.
@@ -41,11 +42,14 @@ func Sync(v *vault.Vault, agents []config.Agent, opts SyncOptions) ([]Action, er
 		return nil, fmt.Errorf("sync: %w", err)
 	}
 	states := make(map[string]map[string]State)
+	modes := make(map[string]map[string]string)
 	for _, r := range rows {
 		if states[r.Agent] == nil {
 			states[r.Agent] = make(map[string]State)
+			modes[r.Agent] = make(map[string]string)
 		}
 		states[r.Agent][r.Skill] = r.Status
+		modes[r.Agent][r.Skill] = r.Mode
 	}
 
 	var plan []Action
@@ -68,6 +72,11 @@ func Sync(v *vault.Vault, agents []config.Agent, opts SyncOptions) ([]Action, er
 			switch states[a.ID][name] {
 			case NotInstalled, Missing, Unmanaged, Incompatible:
 				toInstall = append(toInstall, name)
+			case Synced:
+				// A synced pair in the wrong mode is converted (spec §8.1).
+				if modes[a.ID][name] != a.Mode() {
+					toInstall = append(toInstall, name)
+				}
 			case Outdated, Modified:
 				toUpdate = append(toUpdate, name)
 			}

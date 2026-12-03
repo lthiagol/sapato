@@ -33,6 +33,7 @@ type Backend interface {
 	Diff(agent config.Agent, skill string) ([]ops.FileChange, error)
 	Files(dir string) ([]ops.File, error)
 	LockEntry(agentDir, skill string) (target.LockEntry, bool, error)
+	LinkValue(path string) (string, error)
 }
 
 // opsBackend calls the ops package on one vault. agents are every configured
@@ -130,6 +131,11 @@ func (b opsBackend) Files(dir string) ([]ops.File, error) {
 // LockEntry reads the lock entry of a skill in the agent folder agentDir.
 func (b opsBackend) LockEntry(agentDir, skill string) (target.LockEntry, bool, error) {
 	return ops.LockEntry(agentDir, skill)
+}
+
+// LinkValue reads the value of the symlink at path, "" when it is not one.
+func (b opsBackend) LinkValue(path string) (string, error) {
+	return ops.LinkValue(path)
 }
 
 // expandHome replaces a leading ~ with the home dir, as config paths are (spec §2).

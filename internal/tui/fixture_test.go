@@ -176,3 +176,45 @@ func TestFixtureSkillScreenShowsTheVaultSkill(t *testing.T) {
 		}
 	}
 }
+
+// An orphaned symlinked install is a dangling link: its skill screen shows no
+// files and raises no error (spec §8.1, §9.3).
+func TestOrphanedLinkShowsNoFiles(t *testing.T) {
+	vaultDir := testfixtures.CopyTree(t, filepath.Join(testfixtures.Root(), "skill-db"))
+	claudeDir := testfixtures.CopyTree(t, filepath.Join(testfixtures.Root(), "targets", "claude"))
+	dest := filepath.Join(claudeDir, "mocked-skill-00099")
+	if err := os.RemoveAll(dest); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(vaultDir, "skills", "mocked-skill-00099"), dest); err != nil {
+		t.Fatal(err)
+	}
+	lock, err := target.ReadLock(claudeDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	e := lock.Skills["mocked-skill-00099"]
+	e.Mode = target.ModeSymlink
+	lock.Skills["mocked-skill-00099"] = e
+	if err := target.WriteLock(claudeDir, lock); err != nil {
+		t.Fatal(err)
+	}
+	v, err := vault.Open(vaultDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	th, set := testLook(t)
+	agents := []config.Agent{{ID: "claude", Path: claudeDir, Install: config.InstallSymlink}}
+	m := testModel(opsBackend{v: v, agents: agents}, agents, th, set, true)
+	m, _ = settle(t, m, m.Init())
+	if got := m.cells[cell{"mocked-skill-00099", "claude"}]; got != ops.Orphaned {
+		t.Fatalf("state = %v, want orphaned", got)
+	}
+	m = onSkill(t, sized(t, m, 120, 40), "mocked-skill-00099", "claude")
+	if m.lastErr() {
+		t.Errorf("error notification %q, want none", m.lastMsg())
+	}
+	if got := strings.Join(filesOf(m), "\n"); got != "FILES\nno files" {
+		t.Errorf("FILES block = %q, want the title and no files", got)
+	}
+}

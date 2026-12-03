@@ -83,6 +83,17 @@ func Adopt(v *vault.Vault, agents []config.Agent, from config.Agent, skills []st
 			continue
 		}
 		dir := filepath.Join(dirs[from.ID], r.Skill)
+		link, err := isSymlink(dir)
+		if err != nil {
+			return nil, fmt.Errorf("adopt %s in %s: %w", r.Skill, from.ID, err)
+		}
+		if link {
+			if literal[r.Skill] {
+				return nil, fmt.Errorf("adopt: %s in %s: symlink, adopt copies real folders only", r.Skill, from.ID)
+			}
+			actions = append(actions, Action{Op: OpSkip, Skill: r.Skill, Agent: from.ID, Reason: "symlink"})
+			continue
+		}
 		s, err := vault.Load(dir, r.Skill)
 		if err != nil {
 			return nil, fmt.Errorf("adopt %s in %s: %w", r.Skill, from.ID, err)
@@ -120,6 +131,13 @@ func Adopt(v *vault.Vault, agents []config.Agent, from config.Agent, skills []st
 				continue
 			}
 			dir := filepath.Join(dirs[r.Agent], s.Name)
+			link, err := isSymlink(dir)
+			if err != nil {
+				return nil, fmt.Errorf("adopt %s in %s: %w", s.Name, r.Agent, err)
+			}
+			if link {
+				continue
+			}
 			h, err := hashdir.Hash(dir)
 			if err != nil {
 				return nil, fmt.Errorf("adopt %s in %s: %w", s.Name, r.Agent, err)
@@ -201,7 +219,7 @@ type UnmanagedCopy struct {
 }
 
 // UnmanagedCopies lists the unmanaged skill folders of agents, by skill name and then
-// agent order, each with its hash.
+// agent order, each with its hash. Unmanaged symlinks are left out.
 func UnmanagedCopies(v *vault.Vault, agents []config.Agent) ([]UnmanagedCopy, error) {
 	rows, err := Status(v, agents, Filter{})
 	if err != nil {
@@ -215,6 +233,14 @@ func UnmanagedCopies(v *vault.Vault, agents []config.Agent) ([]UnmanagedCopy, er
 			continue
 		}
 		dir := filepath.Join(dirs[r.Agent], r.Skill)
+		link, err := isSymlink(dir)
+		if err != nil {
+			return nil, fmt.Errorf("unmanaged %s in %s: %w", r.Skill, r.Agent, err)
+		}
+		if link {
+			// Adopt copies real folders only (spec §8.1).
+			continue
+		}
 		h, err := hashdir.Hash(dir)
 		if err != nil {
 			return nil, fmt.Errorf("unmanaged %s in %s: %w", r.Skill, r.Agent, err)

@@ -341,7 +341,8 @@ An agent's mode is its own `install` key, else the top-level `install`, else `co
 - **Update** skips symlinked pairs; they cannot be outdated.
 - **Diff** on a synced symlinked pair prints `<skill> in <agent>: symlink to the vault, no differences`.
 - **Adopt** refuses an unmanaged symlink: `<skill> in <agent>: symlink, adopt copies real folders only`. ADOPT in the TUI does not list them.
-- **Mode change.** A pair whose lock mode differs from the agent's mode is a *mode mismatch*. `install` of a `synced` or `outdated` pair in the wrong mode re-installs it in the agent's mode (a `synced` pair in the right mode stays a no-op). `sync` and the TUI `A` do this for every pair they touch, so `sync` converts every assigned skill. A `modified` copy is skipped and reported unless `--force`, as in update. `doctor` warns on each mode mismatch: `<skill> in <agent>: installed as <mode>, agent uses <mode> (run sapato sync or install)`.
+- **Mode change.** A pair whose lock mode differs from the agent's mode is a *mode mismatch*. `install` of a `synced` or `outdated` pair in the wrong mode re-installs it in the agent's mode (a `synced` pair in the right mode is re-installed as before, with identical content). `sync` and the TUI `A` do this for every pair they touch, so `sync` converts every assigned skill. A `modified` copy is skipped and reported unless `--force`, as in update. `doctor` warns on each mode mismatch: `<skill> in <agent>: installed as <mode>, agent uses <mode> (run sapato sync or install)`.
+- **Vault guard.** sapato never removes or replaces a target entry whose resolved path is the vault folder or lies inside it (e.g. an agent dir that is, or links to, `<vault>/skills`), in either mode and even with `--force`: it refuses with `<skill> in <agent>: target is inside the vault`.
 - **Remove** from the vault leaves links dangling. They are `orphaned`, as copies are.
 
 ## 9. TUI (Bubble Tea)

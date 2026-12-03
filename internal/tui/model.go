@@ -6,6 +6,7 @@ import (
 	"cmp"
 	"errors"
 	"fmt"
+	"io/fs"
 	"maps"
 	"os"
 	"path/filepath"
@@ -239,7 +240,8 @@ type detail struct {
 	files     []ops.File
 	installed string // the agent whose installed copy the files are, "" for the vault copy
 	entry     target.LockEntry
-	managed   bool // the lock has an entry for the agent
+	managed   bool   // the lock has an entry for the agent
+	link      string // the value of the agent's entry when it is a symlink, else ""
 }
 
 // detailMsg carries a loaded detail of the skill screen.
@@ -512,11 +514,17 @@ func (m Model) detailCmd() tea.Cmd {
 		var filesErr, lockErr error
 		if folder != "" {
 			out.files, filesErr = b.Files(folder)
+			// An orphaned link dangles (spec §8.1): it has no files, which is no error.
+			if out.installed != "" && errors.Is(filesErr, fs.ErrNotExist) {
+				filesErr = nil
+			}
 		}
+		var linkErr error
 		if out.agent != "" {
 			out.entry, out.managed, lockErr = b.LockEntry(agentPath, skill)
+			out.link, linkErr = b.LinkValue(filepath.Join(agentPath, skill))
 		}
-		return detailMsg{detail: out, err: cmp.Or(filesErr, lockErr)}
+		return detailMsg{detail: out, err: cmp.Or(filesErr, lockErr, linkErr)}
 	}
 }
 

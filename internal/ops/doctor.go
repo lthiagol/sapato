@@ -34,6 +34,7 @@ const (
 	FindingIncompatible FindingKind = "incompatible"
 	FindingCompatHere   FindingKind = "compat-not-configured-here"
 	FindingIncompatRead FindingKind = "incompatible-read"
+	FindingModeMismatch FindingKind = "mode-mismatch"
 )
 
 // Finding is one problem Doctor reports.
@@ -47,7 +48,8 @@ type Finding struct {
 
 // Doctor checks the vault and the agents' target dirs and reports what is wrong
 // (spec §7). Invalid vault skills and corrupt locks are errors. Modified,
-// missing and orphaned entries, managed copies in an agent the skill is not
+// missing and orphaned entries, managed pairs installed in another mode than
+// their agent's, managed copies in an agent the skill is not
 // compatible with, and skills visible to one agent from two dirs, are warnings.
 // Assignments and compatible names that are not configured here, and skills an
 // agent reads that it is not compatible with, are info. A corrupt lock is
@@ -87,7 +89,20 @@ func Doctor(v *vault.Vault, agents []config.Agent) ([]Finding, error) {
 	if err != nil {
 		return nil, fmt.Errorf("doctor: %w", err)
 	}
+	modes := make(map[string]string, len(readable))
+	for _, a := range readable {
+		modes[a.ID] = a.Mode()
+	}
 	for _, r := range rows {
+		if mismatch(r, modes[r.Agent]) {
+			findings = append(findings, Finding{
+				Severity: SeverityWarn,
+				Kind:     FindingModeMismatch,
+				Agent:    r.Agent,
+				Skill:    r.Skill,
+				Message:  fmt.Sprintf("%s in %s: installed as %s, agent uses %s (run sapato sync or install)", r.Skill, r.Agent, r.Mode, modes[r.Agent]),
+			})
+		}
 		if kind, msg := entryFinding(r); kind != "" {
 			findings = append(findings, Finding{
 				Severity: SeverityWarn,
@@ -130,6 +145,13 @@ func Doctor(v *vault.Vault, agents []config.Agent) ([]Finding, error) {
 		return nil, fmt.Errorf("doctor: %w", err)
 	}
 	return append(findings, overlaps...), nil
+}
+
+// mismatch reports whether r is a managed pair, in a state install can convert,
+// whose lock mode differs from its agent's mode (spec §8.1).
+func mismatch(r Row, mode string) bool {
+	convertible := r.Status == Synced || r.Status == Outdated || r.Status == Modified
+	return convertible && r.Mode != "" && r.Mode != mode
 }
 
 // installedState reports whether a row has a managed copy in its agent.
