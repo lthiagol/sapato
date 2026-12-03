@@ -2,6 +2,10 @@
 
 What shipped, newest first. One entry per task. When an item ships, remove it from `TODO.md` in the same commit.
 
+## 31 — umask-proof tests
+
+- `TestCopyTree` compares copied modes with the fixture's own, and `TestAdoptLockFailureKeepsLocks` no longer depends on the checkout umask, so `go test` passes under umask 002 and 022.
+
 ## Before the changelog (tasks 01–30)
 
 - Vault with content hashing and per-agent `.sapato-lock.json`.

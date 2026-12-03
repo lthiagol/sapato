@@ -281,6 +281,11 @@ func TestAdoptLockFailureKeepsLocks(t *testing.T) {
 	if err := os.CopyFS(filepath.Join(cursor.Path, "hand-made-skill"), os.DirFS(handMadeFixture())); err != nil {
 		t.Fatal(err)
 	}
+	// WriteLock always leaves a lock at 0644, so the fixture's checkout mode would
+	// otherwise show up as a change after the rollback.
+	if err := os.Chmod(filepath.Join(claude.Path, ".sapato-lock.json"), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	vaultBefore := snapshot(t, v.Path)
 	claudeBefore := snapshot(t, claude.Path)
 

@@ -2,7 +2,6 @@ package testfixtures
 
 import (
 	"encoding/json"
-	"io/fs"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -30,20 +29,29 @@ func TestCopyTree(t *testing.T) {
 			t.Errorf("base = %s, want mocked-skill-00006", filepath.Base(dst))
 		}
 
-		modes := map[string]fs.FileMode{
-			"scripts/run.sh":    0o755,
-			"scripts/check.py":  0o755,
-			"scripts/README.md": 0o644,
-			"references/api.md": 0o644,
-			"assets/logo.png":   0o644,
+		// Git checks fixtures out under the caller's umask, so the copy is compared
+		// with the source's modes. The exec bit is what the fixture is known to have.
+		execs := map[string]bool{
+			"scripts/run.sh":    true,
+			"scripts/check.py":  true,
+			"scripts/README.md": false,
+			"references/api.md": false,
+			"assets/logo.png":   false,
 		}
-		for rel, want := range modes {
+		for rel, wantExec := range execs {
+			srcInfo, err := os.Stat(filepath.Join(src, filepath.FromSlash(rel)))
+			if err != nil {
+				t.Fatalf("source %s: %v", rel, err)
+			}
 			info, err := os.Stat(filepath.Join(dst, filepath.FromSlash(rel)))
 			if err != nil {
 				t.Fatalf("%s: %v", rel, err)
 			}
-			if got := info.Mode().Perm(); got != want {
-				t.Errorf("%s mode = %o, want %o", rel, got, want)
+			if got, want := info.Mode().Perm(), srcInfo.Mode().Perm(); got != want {
+				t.Errorf("%s mode = %o, want the source's %o", rel, got, want)
+			}
+			if got := info.Mode().Perm()&0o111 != 0; got != wantExec {
+				t.Errorf("%s exec bit = %v, want %v", rel, got, wantExec)
 			}
 		}
 
