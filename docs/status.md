@@ -49,7 +49,7 @@ The orchestrator (the main Claude session) designs the work, writes `docs/tasks/
 
 - **Builders:** `claude --model claude-haiku-5-5 --effort high --permission-mode auto`. Use a fresh builder every cycle.
 - **Reviewer:** `claude --model claude-opus-5-5 --effort medium --permission-mode auto`. Use one reviewer per task, kept across that task's cycles.
-- **Cycle notes:** builders write `.work/handoff/<task>-c<N>.md` and reviewers write `.work/reviews/<task>-c<N>.md`. `.work/` is gitignored.
+- **Cycle notes:** builders and reviewers keep scratch notes under `.work/` (gitignored).
 - **Cycle cap:** at most 5 cycles per task. If a task isn't approved after 5, escalate to the user.
 - **Before committing:**
   - The orchestrator smoke-tests the real TUI in a split pane, using `make run`.
