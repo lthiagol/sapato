@@ -7,12 +7,18 @@ LDFLAGS := -X github.com/lthiagol/sapato/internal/cli.version=$(VERSION)
 # Extra CLI args for `make run`, e.g. make run ARGS="status --json"
 ARGS ?=
 
-.PHONY: build run test mock mock-reset clean
+.PHONY: build run test check mock mock-reset clean
 
 build:
 	go build -ldflags '$(LDFLAGS)' -o $(BIN) ./cmd/sapato
 
 test:
+	go test -count=1 ./...
+
+# The gate: run before finishing a task. CI runs the same target.
+check:
+	@out=$$(gofmt -l .); if [ -n "$$out" ]; then echo "gofmt needed:"; echo "$$out"; exit 1; fi
+	go vet ./...
 	go test -count=1 ./...
 
 # Disposable copy of testdata: a vault, every agent's dir and a fake HOME,
